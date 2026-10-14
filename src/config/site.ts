@@ -49,8 +49,15 @@ export const siteConfig = {
   title:
     '花火の主页',
 
+  /*
+   * 头像：动图 WebP（无损，3 帧，与原始 GIF 像素一致）
+   *
+   * 母版 GIF 在 src/assets/icons/logo.gif，
+   * 重新生成：
+   *   python scripts/optimize-avatar.py
+   */
   avatar:
-    '/icon/logo.gif',
+    '/icon/logo.webp',
 
   /* =================================
      Background
@@ -61,38 +68,51 @@ export const siteConfig = {
     api:
       'https://random.fwneko.com/api/random?type=auto',
 
-    /* API 超时时间（毫秒），超时后回退到本地图片 */
+    /*
+     * API 超时时间（毫秒），超时后回退到本地图片。
+     *
+     * 随机图优先：只要 API 还能返回，就等它，
+     * 不会因为本地图更快而先用本地图。
+     *
+     * 代价是这段时间用户会停在加载动画上，
+     * 所以不要调得过大；想更快看到页面可以改小这个值
+     * （例如 8000 = 最多等 8 秒就开始用本地图）。
+     *
+     * 等待期间会在 6 秒后以低优先级预下载本地回退图，
+     * 真正超时切换时几乎无感。
+     */
     apiTimeout:
-      45000,
+      30000,
 
     /*
      * 本地回退图片：API 超时或加载失败时随机取一张。
      *
-     * 命名示例：
-     *   background1.png
-     *   background2.jpg
-     *   background3.gif
-     *   background4.webp
+     * 统一使用 WebP：
+     *   background1.webp
+     *   background2.webp
      *
      * 直接往数组里继续添加即可，加载时会随机选取。
+     *
+     * 新增图片后，用以下命令重新生成 WebP 并压缩体积：
+     *   python scripts/optimize-backgrounds.py
      */
     local: {
       desktop: [
-        '/images/desktop/background1.jpg',
-        '/images/desktop/background2.jpg',
-        '/images/desktop/background3.jpg',
-        '/images/desktop/background4.jpg',
-        '/images/desktop/background5.jpg',
-        '/images/desktop/background6.jpg',
+        '/images/desktop/background1.webp',
+        '/images/desktop/background2.webp',
+        '/images/desktop/background3.webp',
+        '/images/desktop/background4.webp',
+        '/images/desktop/background5.webp',
+        '/images/desktop/background6.webp',
       ],
 
       mobile: [
-        '/images/mobile/background1.jpg',
-        '/images/mobile/background2.jpg',
-        '/images/mobile/background3.jpg',
-        '/images/mobile/background4.jpg',
-        '/images/mobile/background5.jpg',
-        '/images/mobile/background6.jpg',
+        '/images/mobile/background1.webp',
+        '/images/mobile/background2.webp',
+        '/images/mobile/background3.webp',
+        '/images/mobile/background4.webp',
+        '/images/mobile/background5.webp',
+        '/images/mobile/background6.webp',
       ],
     },
   } satisfies BackgroundSource,

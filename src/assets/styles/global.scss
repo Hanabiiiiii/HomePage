@@ -17,13 +17,24 @@
 
 /* =================================
    Pacifico
-   public/font/Pacifico-Regular-all.ttf
+
+   public/font/Pacifico-Regular.woff
+
+   由 WOFF 1.0（zlib 逐表压缩）提供，
+   字形 / 度量 / hinting 与原始 TTF 完全一致，
+   体积约为 TTF 的 44%。
+
+   原始 TTF 保留在 src/assets/fonts/ 作为母版（不参与打包），
+   需要重新生成时执行：
+     python scripts/convert-font.py \
+       src/assets/fonts/Pacifico-Regular-all.ttf \
+       public/font/Pacifico-Regular.woff
    ================================= */
 
 @font-face {
   font-family: 'Pacifico';
   src:
-    url('/font/Pacifico-Regular-all.ttf') format('truetype');
+    url('/font/Pacifico-Regular.woff') format('woff');
 
   font-weight: 400;
   font-style: normal;

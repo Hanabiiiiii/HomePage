@@ -15,6 +15,26 @@ export default defineConfig({
 
   build: {
     cssMinify: 'esbuild',
+
+    /*
+     * 框架代码单独分包：
+     * 发版时业务代码变了，vendor 的缓存依然可用。
+     *
+     * Vite 8（Rolldown）只接受函数形式的 manualChunks。
+     */
+    rollupOptions: {
+      output: {
+        manualChunks(id: string) {
+          if (
+            /[\\/]node_modules[\\/](vue|@vue|pinia)[\\/]/.test(
+              id,
+            )
+          ) {
+            return 'vendor-vue'
+          }
+        },
+      },
+    },
   },
 
   server: {

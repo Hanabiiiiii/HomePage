@@ -42,6 +42,14 @@ const MAX_LOCAL_ATTEMPTS = 2
 
 let localAttempts = 0
 
+/* 预定好的本地回退图（与预热使用同一张，保证切换时命中缓存） */
+let plannedLocalImage = ''
+
+let warmupTimerId: number | null = null
+
+/* 预热中的回退图元素，方便在不再需要时中断下载 */
+let warmupImage: HTMLImageElement | null = null
+
 /* 幂等完成标志 */
 let backgroundReady = false
 
@@ -52,22 +60,43 @@ let destroyed = false
    ================================= */
 
 /*
- * API 超时：硬上限 30 秒。
+ * API 超时：优先读 site.ts 配置。
  *
- * 优先读 site.ts 配置，但压到 30s 以内。
- * 配置为 0 / 未配置时，直接用 30000。
+ * 随机图优先：默认给足时间等 API，只有确实拿不到时才用本地图。
+ * 配置为 0 / 未配置时，使用 API_TIMEOUT_MAX。
  */
+const API_TIMEOUT_MAX = 30000
+
+const API_TIMEOUT_MIN = 2000
+
 const API_TIMEOUT = (() => {
   const configured =
     siteConfig.background.apiTimeout || 0
 
-  return configured > 0
-    ? Math.min(configured, 30000)
-    : 30000
+  if (configured <= 0) {
+    return API_TIMEOUT_MAX
+  }
+
+  return Math.min(
+    Math.max(configured, API_TIMEOUT_MIN),
+    API_TIMEOUT_MAX,
+  )
 })()
 
 /* 本地图片超时：本地图应该很快，5 秒足够 */
 const LOCAL_TIMEOUT = 5000
+
+/*
+ * API 等待多久后，开始低优先级预下载本地回退图。
+ *
+ * 贴着超时时间才预热：API 慢但最终成功的情况很常见，
+ * 太早预热会在这种场景白下载一张图；
+ * 而本地图本身很快，留最后几秒足够追上进度。
+ */
+const FALLBACK_WARMUP_DELAY = Math.max(
+  1500,
+  API_TIMEOUT - 8000,
+)
 
 /* =================================
    主题
@@ -106,6 +135,16 @@ function handleMediaChange(event: MediaQueryListEvent) {
     localAttempts = 0
     loadLocalImage()
   }
+
+  /*
+   * 还在等 API 图时，回退图也要按新设备类型重挑一张。
+   */
+  if (
+    source.value === 'api' &&
+    !backgroundReady
+  ) {
+    planLocalFallback()
+  }
 }
 
 /* =================================
@@ -133,6 +172,16 @@ function pickLocalImage(): string {
   )
 
   return candidates[index] ?? ''
+}
+
+/*
+ * 提前定好"万一要回退"的那张本地图。
+ *
+ * 预热与真正回退都使用同一张，
+ * 这样回退时图片已经在缓存里，切换不会有额外等待。
+ */
+function planLocalFallback() {
+  plannedLocalImage = pickLocalImage()
 }
 
 /* =================================
@@ -170,9 +219,27 @@ function clearLocalTimeout() {
   localTimerId = null
 }
 
+function clearWarmupTimer() {
+  if (warmupTimerId === null) return
+  window.clearTimeout(warmupTimerId)
+  warmupTimerId = null
+}
+
+function cancelWarmupImage() {
+  if (!warmupImage) return
+
+  /*
+   * API 图已经成功，回退图不需要了。
+   * 移除 src 会中断这次下载，且不会产生新的请求。
+   */
+  warmupImage.removeAttribute('src')
+  warmupImage = null
+}
+
 function clearAllTimeouts() {
   clearApiTimeout()
   clearLocalTimeout()
+  clearWarmupTimer()
 }
 
 /* =================================
@@ -215,6 +282,35 @@ function loadApiImage() {
 
     loadLocalImage()
   }, API_TIMEOUT)
+
+  /*
+   * API 迟迟没返回时，才开始预热本地回退图。
+   *
+   * 用 fetchpriority=low 让浏览器把它排在 API 图之后，
+   * 常规访问（API 图很快就到）不会产生这份额外流量。
+   */
+  planLocalFallback()
+  scheduleFallbackWarmup()
+}
+
+function scheduleFallbackWarmup() {
+  clearWarmupTimer()
+
+  warmupTimerId = window.setTimeout(() => {
+    warmupTimerId = null
+
+    if (destroyed || backgroundReady) return
+    if (source.value !== 'api' || imageLoaded.value) return
+    if (!plannedLocalImage) return
+
+    const preload = new Image()
+
+    preload.decoding = 'async'
+    preload.setAttribute('fetchpriority', 'low')
+    preload.src = plannedLocalImage
+
+    warmupImage = preload
+  }, FALLBACK_WARMUP_DELAY)
 }
 
 /* =================================
@@ -235,7 +331,14 @@ function loadLocalImage() {
     return
   }
 
-  const src = pickLocalImage()
+  /*
+   * 优先用已经预定 / 预热过的那张，保证命中缓存。
+   */
+  const src =
+    plannedLocalImage &&
+      !triedLocalImages.has(plannedLocalImage)
+      ? plannedLocalImage
+      : pickLocalImage()
 
   if (!src) {
     console.warn(
@@ -244,6 +347,8 @@ function loadLocalImage() {
     markBackgroundReady(false)
     return
   }
+
+  plannedLocalImage = ''
 
   localAttempts++
   triedLocalImages.add(src)
@@ -276,6 +381,14 @@ function loadLocalImage() {
 
 function handleImageLoad() {
   if (destroyed || backgroundReady) return
+
+  /*
+   * API 图已经成功，回退图就不需要了。
+   * 放在 clearAllTimeouts 之前判断，避免误伤本地图那一次加载。
+   */
+  if (source.value === 'api') {
+    cancelWarmupImage()
+  }
 
   clearAllTimeouts()
 
@@ -337,7 +450,7 @@ onMounted(() => {
     mediaQuery.addListener(handleMediaChange)
   }
 
-  /* Background: API 优先，最多 30s，超时切本地 */
+  /* Background: API 优先，超时后切本地 */
 
   loadApiImage()
 })
@@ -347,6 +460,7 @@ onUnmounted(() => {
   backgroundReady = true
 
   clearAllTimeouts()
+  cancelWarmupImage()
 
   if (themeObserver) {
     themeObserver.disconnect()

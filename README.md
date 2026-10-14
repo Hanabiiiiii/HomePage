@@ -148,6 +148,69 @@
 
 ---
 
+## ⚡ 性能优化
+
+### 背景图：WebP + 尺寸收敛
+
+`public/images` 下的背景图统一使用 WebP，
+并限制最大宽度（桌面 1920px / 移动 1440px）：
+
+```bash
+python scripts/optimize-backgrounds.py
+```
+
+脚本会按"体积上限"逐档调整质量（不低于 q68），
+转换完成后删除原始 JPG（母版在 git 历史里）。
+
+### 字体：WOFF + 异步字体 CSS
+
+- Pacifico 用 WOFF 1.0（zlib 逐表压缩）提供，
+  字形 / 度量 / hinting 与 TTF 完全一致，体积约为 44%。
+
+  ```bash
+  python scripts/convert-font.py \
+    src/assets/fonts/Pacifico-Regular-all.ttf \
+    public/font/Pacifico-Regular.woff
+  ```
+
+  脚本解码校验不通过时不会写出文件；母版 TTF 放在
+  `src/assets/fonts/`，不参与打包。
+
+- LXGW WenKai 的字体 CSS 仍然用 `preload` 抢最高优先级，
+  但改成 `media="print"` + `onload` 切换的非阻塞写法：
+  CDN 不可达时页面不再白屏等待连接超时。
+  字体本身由 LoadingScreen 统一等待，正常网络下依旧是
+  "字体就绪 → 揭幕"，不会看到 fallback 字体跳动。
+
+### 加载流程
+
+- 背景图 **随机图优先**：API 超时上限 30 秒
+  （`siteConfig.background.apiTimeout`）。
+  只要 API 还能返回就一直等它，不会因为本地图更快就先用本地图；
+  想更快看到页面可以把这个值改小（例如 8000）。
+- 等待 API 期间（6 秒后）以 `fetchpriority="low"`
+  预下载同一张本地回退图，超时切换时几乎无感，
+  且不会与 API 图抢带宽。
+- Loading 对次要请求（歌单、一言等）最多再等 6 秒，
+  避免单个慢接口把首页按在加载动画上。
+- Loading 结束后立即还原被拦截的 `window.fetch`。
+- Vue / Pinia 单独分包（`vendor-vue`），发版后业务代码变化时
+  vendor 缓存依然可用。
+
+### 头像：动图 WebP
+
+头像原本是 197KB 的 3 帧 GIF，
+无损转成动图 WebP 后 48KB，像素与帧时长完全一致：
+
+```bash
+python scripts/optimize-avatar.py
+```
+
+母版 GIF 放在 `src/assets/icons/`（不参与打包），
+`siteConfig.avatar` 指向生成出来的 `/icon/logo.webp`。
+
+---
+
 ## 🛠️ Tech Stack
 
 | Technology | Description |

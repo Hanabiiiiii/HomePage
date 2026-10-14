@@ -6,31 +6,105 @@
   <link rel="icon" type="image/svg+xml" href="/vite.svg">
   <title>花火の主页</title>
 
+  <meta name="color-scheme" content="dark light">
+
+  <!-- ================================================
+       主题初始化（内联，先于样式与主 JS 执行）
+
+       1. 首次绘制即使用正确主题，消除白屏闪烁
+       2. 首屏底色与 variables.scss 中
+          --page-background 保持完全一致
+       3. 与 src/main.ts 中的逻辑保持一致
+       ================================================ -->
+
+  <script>
+    (function () {
+      var theme = 'dark'
+
+      try {
+        var saved = localStorage.getItem('theme')
+
+        if (saved === 'light' || saved === 'dark') {
+          theme = saved
+        }
+      } catch (error) {
+        /* localStorage 不可用时保持默认暗色 */
+      }
+
+      document.documentElement.dataset.theme = theme
+      document.documentElement.style.colorScheme = theme
+    })()
+  </script>
+
+  <style>
+    html {
+      background-color: #17131f;
+    }
+
+    html[data-theme='light'] {
+      background-color: #f3f3f3;
+    }
+  </style>
+
   <!-- ================================================
        字体优先加载
        ================================================ -->
+
+  <!-- 背景图 API：关键路径，先建立连接 -->
+  <link rel="preconnect" href="https://random.fwneko.com">
+
+  <!-- 次要接口：至少省掉 DNS 查询 -->
+  <link rel="dns-prefetch" href="https://weather.fwneko.com">
+  <link rel="dns-prefetch" href="https://v1.hitokoto.cn">
+  <link rel="dns-prefetch" href="https://api.qijieya.cn">
 
   <!-- 1. 预连接 jsdelivr：省 DNS + TLS 握手 -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 
-  <!-- 2. 预加载 LXGW WenKai 字体 CSS，并立刻应用 -->
+  <!-- ================================================
+       2. LXGW WenKai 字体 CSS
+
+       仍然用 preload 抢到最高优先级，
+       但不让外部 CDN 阻塞首屏渲染：
+
+       - 旧写法（render-blocking）下，CDN 不可达时
+         浏览器要等连接超时（实测 9s+）才开始渲染，
+         页面在这段时间里是一片白。
+       - 现在用 media="print" 先下载、onload 再切成
+         media="all"，首屏可以立刻绘制。
+
+       字体本身由 LoadingScreen 统一等待，
+       所以正常网络下依旧是"字体就绪 → 揭幕"，
+       不会看到 fallback 字体跳动。
+       ================================================ -->
+
   <link
     rel="preload"
     as="style"
     href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont/style.css"
   >
   <link
+    id="lxgw-wenkai-css"
+    data-font-css
     rel="stylesheet"
     href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont/style.css"
+    media="print"
+    onload="this.media='all'"
   >
+  <noscript>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont/style.css"
+    >
+  </noscript>
 
-  <!-- 3. 预加载本地 Pacifico 字体文件 -->
+  <!-- 3. 预加载本地 Pacifico 字体文件（WOFF，约为原 TTF 体积的 44%） -->
   <link
     rel="preload"
-    href="/font/Pacifico-Regular-all.ttf"
+    href="/font/Pacifico-Regular.woff"
     as="font"
-    type="font/ttf"
+    type="font/woff"
     crossorigin
   >
 </head>
