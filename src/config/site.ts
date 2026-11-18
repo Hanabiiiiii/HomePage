@@ -223,13 +223,13 @@ export const siteConfig = {
 
     {
       title:
-        '网址集',
+        '花火の图床',
       url:
-        'https://status.fwneko.com/',
+        'https://img.255196.xyz/',
       description:
-        '一些好玩的网站',
+        '画廊展示',
       icon:
-        '📚',
+        '🎆',
     },
 
     {
