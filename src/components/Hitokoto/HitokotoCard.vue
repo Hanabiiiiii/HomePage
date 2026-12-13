@@ -672,22 +672,4 @@ onUnmounted(() => {
     }
 }
 
-/* =================================
-   Reduced Motion
-   ================================= */
-
-@media (prefers-reduced-motion: reduce) {
-
-    .hitokoto-label,
-    .hitokoto-text,
-    .hitokoto-source,
-    .hitokoto-refresh,
-    .hitokoto-content {
-        transition: none;
-    }
-
-    .rotating {
-        animation: none;
-    }
-}
 </style>

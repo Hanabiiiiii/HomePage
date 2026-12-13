@@ -407,21 +407,3 @@ img {
     color 0.35s ease,
     text-shadow 0.35s ease;
 }
-
-/* =================================
-   Reduced Motion
-   ================================= */
-
-@media (prefers-reduced-motion: reduce) {
-
-  .liquid-glass,
-  .liquid-glass-button,
-  .liquid-glass-text {
-    transition: none;
-  }
-
-  .liquid-glass:hover,
-  .liquid-glass-button:hover {
-    transform: none;
-  }
-}

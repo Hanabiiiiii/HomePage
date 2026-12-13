@@ -1782,34 +1782,3 @@ html[data-theme='light'] .music-item-info span {
         font-size: 9px;
     }
 }
-
-/* =========================================================
-   减少动态
-   ========================================================= */
-
-@media (prefers-reduced-motion: reduce) {
-
-    .music-cover.spinning,
-    .music-playing {
-        animation: none;
-    }
-
-    .music-control,
-    .music-volume-button,
-    .music-dialog-close,
-    .music-lyric,
-    .music-item {
-        transition: none;
-    }
-
-    .music-modal-enter-active,
-    .music-modal-leave-active,
-    .music-modal-enter-active .music-dialog,
-    .music-modal-leave-active .music-dialog,
-    .lyric-fade-enter-active,
-    .lyric-fade-leave-active,
-    .volume-expand-enter-active,
-    .volume-expand-leave-active {
-        transition: none;
-    }
-}

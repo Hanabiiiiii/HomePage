@@ -702,15 +702,4 @@ onUnmounted(() => {
   }
 }
 
-/* =================================
-   Reduced Motion
-   ================================= */
-
-@media (prefers-reduced-motion: reduce) {
-  .background-image,
-  .background-tint,
-  .background-vignette {
-    transition: none;
-  }
-}
 </style>

@@ -996,34 +996,4 @@ function goToPage(page: number) {
   }
 }
 
-/* =================================
-   Reduced Motion
-   ================================= */
-
-@media (prefers-reduced-motion: reduce) {
-
-  .site-link,
-  .site-link__icon,
-  .site-link__title,
-  .site-link__description,
-  .site-link__arrow,
-  .site-pagination__button,
-  .site-pagination__dot {
-    transition:
-      none;
-  }
-
-  .site-links__page--next,
-  .site-links__page--previous {
-    animation:
-      none;
-  }
-
-  .site-link:hover,
-  .site-link:hover .site-link__icon,
-  .site-link:hover .site-link__arrow {
-    transform:
-      none;
-  }
-}
 </style>

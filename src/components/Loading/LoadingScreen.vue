@@ -856,37 +856,4 @@ onUnmounted(() => {
   }
 }
 
-/* =================================
-   Reduced Motion
-   ================================= */
-
-@media (prefers-reduced-motion: reduce) {
-  .loading-letter {
-    animation: none;
-    transform: none;
-    opacity: 1;
-  }
-
-  .loading-content {
-    transition: none;
-    opacity: 1;
-    transform: none;
-  }
-
-  .loading-splash-leave-active,
-  .loading-splash-leave-active .loading-content,
-  .loading-splash-leave-active .loading-curtain--left,
-  .loading-splash-leave-active .loading-curtain--right {
-    transition: opacity 0.3s ease;
-  }
-
-  .loading-splash-leave-to {
-    opacity: 0;
-  }
-
-  .loading-splash-leave-to .loading-curtain--left,
-  .loading-splash-leave-to .loading-curtain--right {
-    transform: none;
-  }
-}
 </style>

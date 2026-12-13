@@ -475,21 +475,4 @@ import { siteConfig } from '@/config/site'
   }
 }
 
-/* =================================
-   Reduced Motion
-   ================================= */
-
-@media (prefers-reduced-motion: reduce) {
-
-  .home-footer,
-  .footer-record {
-    transition:
-      none;
-  }
-
-  .home-wrapper {
-    transform:
-      none;
-  }
-}
 </style>

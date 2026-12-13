@@ -795,26 +795,4 @@ onUnmounted(() => {
   }
 }
 
-/* =================================
-   Reduced Motion
-   ================================= */
-
-@media (prefers-reduced-motion: reduce) {
-
-  .profile-name,
-  .profile-subtitle,
-  .profile-location,
-  .weather-condition,
-  .weather-temperature,
-  .weather-details,
-  .clock-time,
-  .clock-date,
-  .profile-clock,
-  .avatar,
-  .online-indicator,
-  .location-icon {
-    transition:
-      none;
-  }
-}
 </style>

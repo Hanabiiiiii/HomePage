@@ -150,6 +150,13 @@
 
 ## ⚡ 性能优化
 
+### jsDelivr 镜像
+
+首页 LXGW WenKai 字体使用 jsDelivr npm 包，可在
+`src/config/site.ts` 的 `siteConfig.cdn.jsdelivrNpmBase` 中修改镜像根地址。
+地址需要包含 `/npm/`，例如 `https://镜像域名/npm/`；预连接与字体 CSS
+都会使用该配置。
+
 ### 背景图：WebP + 尺寸收敛
 
 `public/images` 下的背景图统一使用 WebP，

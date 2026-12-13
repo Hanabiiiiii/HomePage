@@ -59,8 +59,8 @@
   <link rel="dns-prefetch" href="https://api.qijieya.cn">
 
   <!-- 1. 预连接 jsdelivr：省 DNS + TLS 握手 -->
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="__JSDELIVR_ORIGIN__" crossorigin>
+  <link rel="dns-prefetch" href="__JSDELIVR_ORIGIN__">
 
   <!-- ================================================
        2. LXGW WenKai 字体 CSS
@@ -82,20 +82,20 @@
   <link
     rel="preload"
     as="style"
-    href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont/style.css"
+    href="__JSDELIVR_NPM_BASE__lxgw-wenkai-webfont/style.css"
   >
   <link
     id="lxgw-wenkai-css"
     data-font-css
     rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont/style.css"
+    href="__JSDELIVR_NPM_BASE__lxgw-wenkai-webfont/style.css"
     media="print"
     onload="this.media='all'"
   >
   <noscript>
     <link
       rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont/style.css"
+      href="__JSDELIVR_NPM_BASE__lxgw-wenkai-webfont/style.css"
     >
   </noscript>
 

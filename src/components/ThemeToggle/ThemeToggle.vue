@@ -151,18 +151,4 @@ function toggleTheme() {
     }
 }
 
-/* =================================
-   Reduced Motion
-   ================================= */
-
-@media (prefers-reduced-motion: reduce) {
-    .theme-icon {
-        transition: none;
-    }
-
-    .theme-toggle:hover .theme-icon,
-    .theme-toggle:active .theme-icon {
-        transform: none;
-    }
-}
 </style>

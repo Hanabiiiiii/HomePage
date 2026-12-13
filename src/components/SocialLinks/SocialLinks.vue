@@ -398,35 +398,4 @@ function isImageIcon(icon?: string) {
   }
 }
 
-/* =================================
-   Reduced Motion
-   ================================= */
-
-@media (prefers-reduced-motion: reduce) {
-
-  .social-link,
-  .social-link__svg,
-  .social-link__image,
-  .social-link__text {
-    transition:
-      none;
-  }
-
-  .social-link:hover {
-    transform:
-      none;
-  }
-
-  .social-link:hover .social-link__svg,
-  .social-link:hover .social-link__image,
-  .social-link:hover .social-link__text {
-    transform:
-      none;
-  }
-
-  .social-link:active {
-    transform:
-      none !important;
-  }
-}
 </style>

@@ -41,7 +41,22 @@ export interface BackgroundSource {
   }
 }
 
+export interface CdnConfig {
+  /** jsDelivr npm 镜像根地址，可替换为可用的加速镜像。 */
+  jsdelivrNpmBase: string
+}
+
 export const siteConfig = {
+  /* =================================
+     CDN
+     ================================= */
+
+  cdn: {
+    /* 更换为镜像时保留 /npm/ 路径，例如 https://镜像域名/npm/ */
+    jsdelivrNpmBase:
+      'https://jsd.yizex.cn/npm/',
+  } satisfies CdnConfig,
+
   /* =================================
      Site
      ================================= */

@@ -265,10 +265,3 @@
             24px;
     }
 }
-
-@media (prefers-reduced-motion: reduce) {
-    .spinning {
-        animation:
-            none;
-    }
-}
