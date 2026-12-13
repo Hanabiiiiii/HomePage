@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath, URL } from 'node:url'
-import { siteConfig } from './src/config/site'
+import { siteConfig } from './src/config/site.js'
 
 const jsdelivrNpmBase =
   `${siteConfig.cdn.jsdelivrNpmBase.replace(/\/+$/, '')}/`
@@ -12,10 +12,13 @@ export default defineConfig({
     vue(),
     {
       name: 'site-cdn-config',
-      transformIndexHtml(html) {
-        return html
-          .replaceAll('__JSDELIVR_NPM_BASE__', jsdelivrNpmBase)
-          .replaceAll('__JSDELIVR_ORIGIN__', jsdelivrOrigin)
+      transformIndexHtml: {
+        order: 'pre',
+        handler(html) {
+          return html
+            .replaceAll('__JSDELIVR_NPM_BASE__', jsdelivrNpmBase)
+            .replaceAll('__JSDELIVR_ORIGIN__', jsdelivrOrigin)
+        },
       },
     },
   ],
